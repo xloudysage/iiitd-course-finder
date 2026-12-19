@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course Finder | IIITD</title>
+<meta name="description" content="Search every IIIT Delhi course by name, code or topic, then filter by semester, level, credits and prerequisites.">
+<script>
+(() => {
+  const key = 'iiitd-course-finder-theme';
+  const root = document.documentElement;
+  const saved = () => { try { return localStorage.getItem(key); } catch { return null; } };
+  const remember = mode => { try { localStorage.setItem(key,mode); } catch {} };
+  const param = new URLSearchParams(location.search).get('theme');
+  const passed = param === 'light' || param === 'dark';
+  if (passed) remember(param);
+  else if (!saved()) remember('light');
+  root.dataset.theme = (passed ? param : saved()) === 'dark' ? 'dark' : 'light';
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const button = document.getElementById('theme-toggle');
+    function apply(mode) {
+      root.dataset.theme = mode;
+      button.title = 'Switch to ' + (mode === 'dark' ? 'light' : 'dark') + ' mode';
+      button.setAttribute('aria-label',button.title);
+      // Local files can have separate storage, so pass the mode on internal navigation.
+      if (location.protocol === 'file:' || saved() !== mode) {
+        document.querySelectorAll('a.brand, a.btn[href^="course-finder.html"]').forEach(link => {
+          link.href = link.getAttribute('href').split('?')[0] + '?theme=' + mode;
+        });
+        const form = document.querySelector('form[action="course-finder.html"]');
+        if (form) {
+          let input = form.elements.namedItem('theme');
+          if (!input) {
+            input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'theme';
+            form.append(input);
+          }
+          input.value = mode;
+        }
+      }
+    }
+    apply(root.dataset.theme);
+    button.addEventListener('click', () => {
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      remember(next);
+      apply(next);
+      if (passed) {
+        try {
+          const url = new URL(location.href);
+          url.searchParams.set('theme',next);
+          history.replaceState(history.state,'',url);
+        } catch {}
+      }
+    });
+    window.addEventListener('storage', e => {
+      if (e.key === key) apply(e.newValue === 'dark' ? 'dark' : 'light');
+    });
+    window.addEventListener('pageshow', e => {
+      if (e.persisted && saved()) apply(saved() === 'dark' ? 'dark' : 'light');
+    });
+  });
+})();
+</script>
+<style>
+:root{
+  font-family:system-ui,-apple-system,sans-serif;color-scheme:light;
+  --bg:#faf6eb;--paper:#fffdf6;--ink:#302c24;--muted:#665f51;--line:#ded6c4;
+  --green:#305e4e;--light:#e7ecdd;--outline:#a89e87;--focus:#347960;
+  --on-accent:#fffdf6;--warning-bg:#fae8c9;--warning:#834714;
+  --banner:#315848;--banner-text:#fffaf0;--banner-sub:#e2e9db;--shade:#201b1466;
+  color:var(--ink);background:var(--bg)
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#1b1a17;--paper:#262521;--ink:#f7eedc;--muted:#c6bdac;--line:#49463c;
+  --green:#a4d5b8;--light:#303f35;--outline:#817a69;--focus:#b3ddc1;
+  --on-accent:#152d21;--warning-bg:#49351f;--warning:#ffd196;
+  --banner:#29463a;--banner-text:#fff6e4;--banner-sub:#d9e7db;--shade:#080705ad
+}
+
+*{box-sizing:border-box}body{margin:0}
+header{border-bottom:1px solid var(--line);padding:19px clamp(18px,4vw,64px);display:flex;justify-content:space-between;align-items:center;background:var(--paper);gap:15px}
+header b{letter-spacing:-.5px;font-size:19px}
+.gh{display:inline-flex;color:var(--ink);padding:4px;border-radius:50%}.gh:hover{color:var(--green)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+main{max-width:1180px;margin:auto;padding:0 clamp(18px,4vw,64px)}
+.hero{padding:clamp(48px,9vw,110px) 0 clamp(36px,6vw,70px)}
+.eyebrow{display:inline-block;font-size:12px;font-weight:650;color:var(--green);background:var(--light);padding:5px 11px;border-radius:20px;margin-bottom:18px}
+h1{font-size:clamp(36px,6vw,68px);letter-spacing:-3px;line-height:1.02;margin:0 0 18px;font-weight:650;max-width:14ch}
+h1 span{color:var(--green)}
+.lead{font-size:clamp(16px,2vw,19px);line-height:1.6;color:var(--muted);max-width:56ch;margin:0}
+.search{display:flex;gap:10px;margin-top:30px;max-width:640px}
+input,button{font:inherit}
+input{flex:1;min-width:0;border:1px solid var(--outline);border-radius:7px;padding:15px;font-size:16px;background:var(--paper);color:var(--ink)}
+.btn{display:inline-block;cursor:pointer;border:1px solid var(--green);border-radius:7px;padding:14px 20px;background:var(--green);color:var(--on-accent);text-decoration:none;font-size:16px}
+.btn:hover{filter:brightness(1.08)}
+h2{font-size:clamp(24px,3vw,32px);letter-spacing:-1.2px;margin:0 0 20px;font-weight:650}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:clamp(40px,6vw,70px);padding:0;list-style:none}
+.steps li{counter-increment:s;border-top:2px solid var(--green);padding:16px 4px 0}
+.steps li::before{content:"0" counter(s);font-family:ui-monospace,monospace;font-size:12px;color:var(--green)}
+.steps b{display:block;margin:6px 0 5px;font-size:16px}
+.steps span{font-size:14px;line-height:1.55;color:var(--muted)}
+.cta{background:var(--banner);color:var(--banner-text);border-radius:12px;padding:clamp(28px,5vw,48px);display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:40px}
+.cta h2{margin:0;color:inherit}.cta p{margin:6px 0 0;color:var(--banner-sub);font-size:15px}
+.cta .btn{background:var(--banner-text);color:var(--banner);border-color:var(--banner-text);font-weight:650}
+footer{border-top:1px solid var(--line);background:var(--paper);padding:24px clamp(18px,4vw,64px);font-size:12px;line-height:1.6;color:var(--muted)}
+footer div{max-width:1180px;margin:auto;display:flex;justify-content:space-between;gap:20px;align-items:flex-start}
+footer p{margin:0;max-width:100ch;font-size:.625rem;line-height:1.55}
+footer p span{display:block;margin-top:3px}
+footer p a{color:var(--green);text-underline-offset:2px}
+footer time{white-space:nowrap}
+@media (max-width:840px){.steps{grid-template-columns:1fr}}
+@media (max-width:600px){.search{flex-direction:column}.btn{text-align:center}h1{letter-spacing:-2px}footer div{flex-direction:column}}
+
+input::placeholder{color:var(--muted);opacity:1}
+.header-actions{display:flex;align-items:center;gap:12px}
+#theme-toggle{
+  display:inline-grid;place-items:center;width:42px;height:42px;flex:none;
+  border:1px solid var(--line);border-radius:50%;padding:0;cursor:pointer;
+  background:var(--bg);color:var(--ink)
+}
+#theme-toggle:hover{background:var(--light);color:var(--green);filter:none}
+#theme-toggle:focus-visible,a:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+#theme-toggle .sun,[data-theme="dark"] #theme-toggle .moon{display:none}
+[data-theme="dark"] #theme-toggle .sun{display:block}
+@media(max-width:380px){header b{font-size:16px}.header-actions{gap:6px}}
+</style></head><body>
+<header>
+ <b>Course Finder <span style="color:var(--green)">/ IIITD</span></b>
+ <button type="button" id="theme-toggle" aria-label="Switch to dark mode" title="Switch to dark mode">
+  <svg class="moon" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg>
+  <svg class="sun" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+</button>
+</header>
+<main>
+ <section class="hero">
+  <span class="eyebrow">IIIT Delhi course catalogue</span>
+  <h1>Find your next <span>course.</span></h1>
+  <p class="lead">Search every course by name, code or topic. Filter by semester, level, credits and prerequisites, and see what each course unlocks next.</p>
+  <form class="search" action="course-finder.html" method="get">
+   <input name="q" type="search" autocomplete="off" aria-label="Search courses" placeholder="Course name or code, e.g. CSE231">
+   <button class="btn" type="submit">Search</button>
+  </form>
+ </section>
+
+ <section>
+  <h2>How it works</h2>
+  <ol class="steps">
+   <li><b>Search</b><span>Type a course name, a code like CSE231, or a topic you are curious about.</span></li>
+   <li><b>Filter</b><span>Narrow the list by semester, level, credits and prerequisite requirements.</span></li>
+   <li><b>Explore</b><span>Open a course for its syllabus, sources, prerequisites and the courses that follow it.</span></li>
+  </ol>
+ </section>
+
+ <section class="cta">
+  <div><h2>Ready to explore?</h2><p>The whole catalogue is one click away.</p></div>
+  <a class="btn" href="course-finder.html">Open Course Finder</a>
+ </section>
+</main>
+<footer><div>
+ <p>Data sourced from <a href="https://techtree.iiitd.edu.in/?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer">IIIT-Delhi TechTree</a> · Last snapshot: <time datetime="2026-12-19">19 December 2026</time>
+ <span>This is an independent, unofficial project. Course offerings, prerequisites and eligibility may change. Please verify details with the official source before registration.</span></p>
+ <a class="gh" href="https://github.com/xloudysage" target="_blank" rel="noopener noreferrer" aria-label="xloudysage on GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+</div></footer>
+</body></html>
